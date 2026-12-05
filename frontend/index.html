@@ -1235,7 +1235,7 @@
     })();
 
 (() => {
-  const API = "http://localhost:4000";
+  const API = window.PHANTOM_HIVE_API || (["localhost","127.0.0.1"].includes(location.hostname) ? "http://localhost:4000" : "https://YOUR_RENDER_URL");
   let userLocation = { lat: -26.6736, lng: 27.9319, province: "Gauteng" };
 
   // Grab GPS if allowed, otherwise keep fallback coordinates/province
