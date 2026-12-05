@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="THE PHANTOM HIVE — Career Collective" />
+  <meta name="author" content="Amin Rhulani Tsiane, Botlhale Mogorosi, Nyashadzashe Daniel Kambasha" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com;"
+  />
+  <title>THE PHANTOM HIVE — Career Collective</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          },
+          colors: {
+            hiveBg: '#07070d',
+            hiveCard: '#10101c',
+            hivePanel: '#161627',
+            hivePurple: '#8b5cf6',
+            hiveCyan: '#22d3ee',
+            hivePink: '#ec4899'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #07070d;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .glass-panel {
+      background: rgba(16, 16, 28, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(139, 92, 246, 0.22);
+    }
+    #hiveMap {
+      height: 360px;
+      width: 100%;
+      border-radius: 1rem;
+      z-index: 10;
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.25), rgba(34, 211, 238, 0.12));
+      border-left: 3px solid #22d3ee;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-hiveBg text-slate-100 selection:bg-hivePurple selection:text-white">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- PC Left Sidebar -->
+    <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 glass-panel border-r border-purple-500/20 p-5 justify-between z-30">
+      <div>
+        <div class="flex items-center gap-3 pb-5 border-b border-white/10">
+          <img
+            id="sidebarLogo"
+            src="./image_382166.jpg"
+            alt="THE PHANTOM HIVE Logo"
+            class="w-12 h-12 rounded-full object-cover ring-2 ring-cyan-400/80 shadow-lg shadow-purple-600/30"
+          />
+          <div>
+            <div class="font-display font-bold text-sm tracking-wide text-white">THE PHANTOM HIVE</div>
+            <div class="text-[11px] text-cyan-300 font-medium">Career Collective • SA</div>
+          </div>
+        </div>
+
+        <nav class="mt-6 space-y-1.5" aria-label="Main Navigation">
+          <button onclick="navigateTo('onboarding')" data-nav="onboarding" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 transition">
+            <span>01</span> <span>Profile & Vault</span>
+          </button>
+          <button onclick="navigateTo('interests')" data-nav="interests" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 transition">
+            <span>02</span> <span>Pick Interests (14)</span>
+          </button>
+          <button onclick="navigateTo('pathways')" data-nav="pathways" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 transition">
+            <span>03</span> <span>4-Track Pathways</span>
+          </button>
+          <button onclick="navigateTo('institutions')" data-nav="institutions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 transition">
+            <span>04</span> <span>Campus Map & Fees</span>
+          </button>
+          <button onclick="navigateTo('community')" data-nav="community" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 transition">
+            <span>05</span> <span>Live Community</span>
+          </button>
+          <button onclick="navigateTo('jobs')" data-nav="jobs" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 transition">
+            <span>06</span> <span>Jobs & Remote</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-hivePanel border border-purple-500/20 text-xs space-y-1.5">
+        <div class="font-semibold text-purple-300 uppercase tracking-wider text-[10px]">Core DNA Founders</div>
+        <div class="text-slate-300"><span class="text-cyan-300 font-medium">Research:</span> Amin Rhulani Tsiane</div>
+        <div class="text-slate-300"><span class="text-cyan-300 font-medium">Ideas:</span> Botlhale Mogorosi</div>
+        <div class="text-slate-300"><span class="text-cyan-300 font-medium">Code:</span> Nyashadzashe Daniel Kambasha</div>
+        <div id="activeUserBadge" class="pt-1.5 border-t border-white/10 text-emerald-400 font-medium truncate">
+          Guest Mode • Local Vault Ready
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-20 lg:pb-8">
+      <!-- Mobile Sticky Top Bar -->
+      <header class="lg:hidden sticky top-0 z-30 glass-panel px-4 py-3 flex items-center justify-between border-b border-purple-500/20">
+        <div class="flex items-center gap-2.5">
+          <img
+            id="mobileLogo"
+            src="./image_382166.jpg"
+            alt="THE PHANTOM HIVE Logo"
+            class="w-9 h-9 rounded-full object-cover ring-2 ring-cyan-400"
+          />
+          <div>
+            <div class="font-display font-bold text-sm text-white leading-tight">THE PHANTOM HIVE</div>
+            <div id="mobilePageTitle" class="text-[11px] text-cyan-300">01 • Profile & Vault</div>
+          </div>
+        </div>
+        <span id="mobileStatusPill" class="text-[11px] px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
+          SA • Ready
+        </span>
+      </header>
+
+      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+        <!-- PAGE 1: PROFILE & VAULT -->
+        <section id="page-onboarding" class="page-section space-y-6">
+          <div class="glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <span class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                  THE PHANTOM HIVE • YOUTH CAREER & PATHWAY COLLECTIVE
+                </span>
+                <h1 class="font-display text-2xl sm:text-4xl font-bold text-white">
+                  Map Your Future From Grade 8 to Career & Remote Work
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300">
+                  Built for South African learners, TVET & university students, and qualified talent. Compare high school subjects, post-Grade 9 TVET tracks, SETA apprenticeships, degrees, nearby campuses, and local or remote jobs.
+                </p>
+              </div>
+              <img
+                src="./image_382166.jpg"
+                alt="Phantom Hive Emblem"
+                class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover ring-4 ring-cyan-400/60 shadow-xl shadow-purple-900/50 self-start md:self-center shrink-0"
+              />
+            </div>
+
+            <!-- Core DNA Founders Banner -->
+            <div class="mt-6 pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-hivePanel/90 border border-purple-500/20">
+                <div class="text-cyan-300 font-semibold">Research Expert</div>
+                <div class="text-white font-medium mt-0.5">Amin Rhulani Tsiane</div>
+                <div class="text-slate-400 mt-0.5">SA pathways, SETA trades & fees</div>
+              </div>
+              <div class="p-3 rounded-xl bg-hivePanel/90 border border-purple-500/20">
+                <div class="text-purple-300 font-semibold">Idea Man</div>
+                <div class="text-white font-medium mt-0.5">Botlhale Mogorosi</div>
+                <div class="text-slate-400 mt-0.5">Vision, youth access & collective</div>
+              </div>
+              <div class="p-3 rounded-xl bg-hivePanel/90 border border-purple-500/20">
+                <div class="text-pink-300 font-semibold">Lead Coder</div>
+                <div class="text-white font-medium mt-0.5">Nyashadzashe Daniel Kambasha</div>
+                <div class="text-slate-400 mt-0.5">Architecture, PBKDF2 vault & UI</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account Mode Switcher -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 glass-panel rounded-2xl p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="font-display text-xl font-bold text-white">Account & Learner Profile</h2>
+                  <p class="text-xs text-slate-400">Passwords are salted and hashed locally with Web Crypto PBKDF2-SHA256.</p>
+                </div>
+                <div class="inline-flex rounded-xl bg-hivePanel p-1 border border-white/10 text-xs">
+                  <button id="tabRegister" onclick="setAuthTab('register')" class="px-3 py-1.5 rounded-lg bg-hivePurple text-white font-medium">Create Profile</button>
+                  <button id="tabLogin" onclick="setAuthTab('login')" class="px-3 py-1.5 rounded-lg text-slate-300 font-medium">Sign In</button>
+                </div>
+              </div>
+
+              <!-- Register / Profile Form -->
+              <form id="profileForm" onsubmit="handleProfileSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Full Name *</label>
+                    <input id="inpName" type="text" required maxlength="100" placeholder="e.g., Thabo Mokoena" class="w-full px-3.5 py-2.5 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Email Address *</label>
+                    <input id="inpEmail" type="email" required maxlength="140" placeholder="name@example.co.za" class="w-full px-3.5 py-2.5 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Phone Number</label>
+                    <input id="inpPhone" type="tel" maxlength="25" placeholder="e.g., +27 71 234 5678" class="w-full px-3.5 py-2.5 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Password (min 8 chars) *</label>
+                    <div class="relative">
+                      <input id="inpPassword" type="password" required minlength="8" maxlength="128" placeholder="Create strong password" class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                      <button type="button" onclick="togglePasswordVisibility('inpPassword')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-cyan-300 hover:text-white">Show</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Age *</label>
+                    <input id="inpAge" type="number" required min="12" max="90" value="15" class="w-full px-3.5 py-2.5 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Current Education / Work Status *</label>
+                    <select id="inpStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                      <option value="In High School (Grade 8–9)">In High School (Grade 8–9)</option>
+                      <option value="In High School (Grade 10–12)">In High School (Grade 10–12)</option>
+                      <option value="TVET / University Student">TVET / University Student</option>
+                      <option value="Qualified / Graduate">Qualified / Graduate</option>
+                      <option value="Job Seeker / Unemployed">Job Seeker / Unemployed</option>
+                      <option value="Employed / Upskilling">Employed / Upskilling</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">City / Town in South Africa *</label>
+                  <select id="inpCity" class="w-full px-3.5 py-2.5 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                    <option value="Vanderbijlpark">Vanderbijlpark, Gauteng</option>
+                    <option value="Johannesburg">Johannesburg, Gauteng</option>
+                    <option value="Pretoria">Pretoria, Gauteng</option>
+                    <option value="Bloemfontein">Bloemfontein, Free State</option>
+                    <option value="Kimberley">Kimberley, Northern Cape</option>
+                    <option value="Cape Town">Cape Town, Western Cape</option>
+                    <option value="East London">East London, Eastern Cape</option>
+                    <option value="Durban">Durban, KwaZulu-Natal</option>
+                  </select>
+                </div>
+
+                <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
+                  <input id="chkRemember" type="checkbox" checked class="w-4 h-4 rounded accent-hivePurple" />
+                  <span>Remember my email & hashed vault credentials on this device for next login</span>
+                </label>
+
+                <div id="authFeedback" class="text-xs min-h-[1.25rem]"></div>
+
+                <div class="flex flex-wrap gap-3 pt-1">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-hivePurple to-hiveCyan text-slate-950 font-semibold text-sm hover:opacity-95 transition">
+                    Save & Pick Interests →
+                  </button>
+                  <button type="button" onclick="navigateTo('interests')" class="px-4 py-2.5 rounded-xl bg-hivePanel border border-white/10 text-slate-200 text-sm hover:bg-white/5 transition">
+                    Skip to Interests
+                  </button>
+                </div>
+              </form>
+
+              <!-- Sign-In Form (Hidden unless toggled) -->
+              <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="hidden space-y-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Registered Email</label>
+                  <input id="loginEmail" type="email" required placeholder="name@example.co.za" class="w-full px-3.5 py-2.5 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+                  <div class="relative">
+                    <input id="loginPassword" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                    <button type="button" onclick="togglePasswordVisibility('loginPassword')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-cyan-300 hover:text-white">Show</button>
+                  </div>
+                </div>
+                <div id="loginFeedback" class="text-xs min-h-[1.25rem]"></div>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-hivePurple hover:bg-purple-500 text-white font-semibold text-sm transition">
+                  Unlock Vault & Continue
+                </button>
+              </form>
+            </div>
+
+            <!-- Saved Vault Summary Card -->
+            <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <h3 class="font-display text-lg font-bold text-white">Active Session Summary</h3>
+                <div id="vaultSummaryCard" class="p-4 rounded-xl bg-hivePanel border border-white/10 text-xs space-y-2 text-slate-300">
+                  <div class="text-slate-400">No profile saved yet. Fill out the form to personalize your pathways, map, and jobs.</div>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-400 leading-relaxed border-t border-white/10 pt-3">
+                Security note: Client-side vaulting helps demo accounts locally; pair with the Node/PostgreSQL backend when deploying publicly.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 2: PICK INTERESTS (14 SA TRACKS) -->
+        <section id="page-interests" class="page-section hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-white">Pick Your Interests (14 South African Tracks)</h2>
+              <p class="text-sm text-slate-300">Tap any cards that match what you enjoy doing—hands-on trades, tech, business, care, or media.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="selectedCountBadge" class="px-3.5 py-1.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-cyan-300 text-xs font-semibold">
+                0 selected
+              </span>
+              <button onclick="navigateTo('pathways')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-hivePurple to-hiveCyan text-slate-950 font-semibold text-xs sm:text-sm">
+                View 4-Track Pathways →
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="interestSearch" oninput="renderInterests()" type="text" placeholder="Search interests (e.g., welding, coding, nursing, solar, farming)..." class="flex-1 px-4 py-2.5 rounded-xl bg-hivePanel border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+            <div id="sectorFilterBar" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div id="interestsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- PAGE 3: 4-TRACK CAREER PATHWAYS -->
+        <section id="page-pathways" class="page-section hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-white">4-Track Career Pathways</h2>
+              <p class="text-sm text-slate-300">Every career splits into High School CAPS, Post-Grade 9 TVET, Paid SETA Apprenticeships, and University.</p>
+            </div>
+            <div id="activeCareerSwitcher" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="pathwaysContainer" class="space-y-6"></div>
+        </section>
+
+        <!-- PAGE 4: INTERACTIVE CAMPUS MAP & FEES -->
+        <section id="page-institutions" class="page-section hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h2 class="font-display text-2xl font-bold text-white">Campus Map, Distance & Tuition Finder</h2>
+                <p id="mapStatusText" class="text-sm text-slate-300">Showing South African institutions with live Haversine distance sorting.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="useLiveGPS()" class="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-semibold text-xs sm:text-sm hover:bg-cyan-300 transition">
+                  Use My Live GPS
+                </button>
+                <button onclick="setCampusSort('closest')" id="btnSortClosest" class="px-3.5 py-2 rounded-xl bg-hivePurple text-white font-medium text-xs sm:text-sm">
+                  Closest (km)
+                </button>
+                <button onclick="setCampusSort('cheapest')" id="btnSortCheapest" class="px-3.5 py-2 rounded-xl bg-hivePanel border border-white/10 text-slate-200 font-medium text-xs sm:text-sm">
+                  Lowest Fees (ZAR)
+                </button>
+              </div>
+            </div>
+
+            <div id="hiveMap"></div>
+          </div>
+
+          <div id="institutionsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- PAGE 5: LIVE COMMUNITY -->
+        <section id="page-community" class="page-section hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-400 mb-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>LIVE COMMUNITY PULSE</span>
+              </div>
+              <h2 class="font-display text-2xl font-bold text-white">Real Stories, Apprenticeships & Advice</h2>
+              <p id="livePulseTicker" class="text-xs sm:text-sm text-cyan-200 mt-1">Connecting learners across Gauteng, Free State, Northern Cape, Western Cape & Eastern Cape...</p>
+            </div>
+            <button onclick="openNewPostModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-hivePurple to-hivePink text-white font-semibold text-sm shrink-0">
+              + Post Story / Question
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="communityTagBar"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div id="communityFeed" class="lg:col-span-2 space-y-4"></div>
+            <div class="glass-panel rounded-2xl p-5 space-y-3 h-fit">
+              <h3 class="font-display font-bold text-white text-base">Live Activity Log</h3>
+              <ul id="liveActivityLog" class="space-y-2.5 text-xs text-slate-300"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 6: JOBS & REMOTE WORK -->
+        <section id="page-jobs" class="page-section hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-white">Qualified Jobs, Apprenticeships & Remote Roles</h2>
+              <p class="text-sm text-slate-300">Filter opportunities close to your city, across South Africa, or 100% remote work-from-home.</p>
+            </div>
+            <div class="flex flex-wrap gap-2" id="jobModeFilters">
+              <button onclick="setJobFilter('All')" data-jobmode="All" class="job-mode-btn px-3.5 py-2 rounded-xl bg-hivePurple text-white text-xs font-semibold">All Roles</button>
+              <button onclick="setJobFilter('Local')" data-jobmode="Local" class="job-mode-btn px-3.5 py-2 rounded-xl bg-hivePanel border border-white/10 text-slate-200 text-xs font-semibold">Close Range</button>
+              <button onclick="setJobFilter('Remote')" data-jobmode="Remote" class="job-mode-btn px-3.5 py-2 rounded-xl bg-hivePanel border border-white/10 text-slate-200 text-xs font-semibold">100% Remote</button>
+              <button onclick="setJobFilter('Apprenticeship')" data-jobmode="Apprenticeship" class="job-mode-btn px-3.5 py-2 rounded-xl bg-hivePanel border border-white/10 text-slate-200 text-xs font-semibold">Apprenticeships</button>
+            </div>
+          </div>
+
+          <div id="jobsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+      </main>
+
+      <!-- Footer -->
+      <footer class="mt-10 px-6 py-4 border-t border-white/10 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 max-w-6xl w-full mx-auto">
+        <span>THE PHANTOM HIVE — Career Collective • Founded by Amin Rhulani Tsiane, Botlhale Mogorosi & Nyashadzashe Daniel Kambasha</span>
+        <span class="text-cyan-400/80">Secured with PBKDF2-SHA256 & XSS Sanitization</span>
+      </footer>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 glass-panel border-t border-purple-500/20 grid grid-cols-6 py-1.5 px-1 z-30 text-[10px]">
+      <button onclick="navigateTo('onboarding')" data-nav="onboarding" class="nav-btn flex flex-col items-center py-1 rounded-lg text-slate-300">
+        <span class="font-bold">01</span><span>Vault</span>
+      </button>
+      <button onclick="navigateTo('interests')" data-nav="interests" class="nav-btn flex flex-col items-center py-1 rounded-lg text-slate-300">
+        <span class="font-bold">02</span><span>Interests</span>
+      </button>
+      <button onclick="navigateTo('pathways')" data-nav="pathways" class="nav-btn flex flex-col items-center py-1 rounded-lg text-slate-300">
+        <span class="font-bold">03</span><span>Tracks</span>
+      </button>
+      <button onclick="navigateTo('institutions')" data-nav="institutions" class="nav-btn flex flex-col items-center py-1 rounded-lg text-slate-300">
+        <span class="font-bold">04</span><span>Map</span>
+      </button>
+      <button onclick="navigateTo('community')" data-nav="community" class="nav-btn flex flex-col items-center py-1 rounded-lg text-slate-300">
+        <span class="font-bold">05</span><span>Feed</span>
+      </button>
+      <button onclick="navigateTo('jobs')" data-nav="jobs" class="nav-btn flex flex-col items-center py-1 rounded-lg text-slate-300">
+        <span class="font-bold">06</span><span>Jobs</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- New Community Post Modal -->
+  <div id="postModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-white">Share With THE PHANTOM HIVE</h3>
+        <button onclick="closeNewPostModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <form onsubmit="handleNewPostSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Topic Tag</label>
+          <select id="newPostTag" class="w-full px-3 py-2 rounded-xl bg-hivePanel border border-white/10 text-sm text-white">
+            <option value="#Apprenticeships">#Apprenticeships</option>
+            <option value="#Grade9Exit">#Grade9Exit</option>
+            <option value="#TVETRoute">#TVETRoute</option>
+            <option value="#UniRegrets">#UniRegrets</option>
+            <option value="#RemoteWork">#RemoteWork</option>
+            <option value="#NSFAS">#NSFAS</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Headline *</label>
+          <input id="newPostTitle" type="text" required maxlength="160" placeholder="e.g., How I got my electrical apprenticeship after NCV Level 4" class="w-full px-3.5 py-2 rounded-xl bg-hivePanel border border-white/10 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Your Experience or Question *</label>
+          <textarea id="newPostBody" rows="4" required maxlength="1200" placeholder="Share honest tips, stipend info, or questions..." class="w-full px-3.5 py-2 rounded-xl bg-hivePanel border border-white/10 text-sm text-white"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewPostModal()" class="px-4 py-2 rounded-xl bg-hivePanel text-slate-300 text-xs font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-hivePurple text-white text-xs font-semibold">Publish Live</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // 1. IMMUTABLE CORE DNA
+    const HIVE_CORE_DNA = Object.freeze({
+      platform: 'THE PHANTOM HIVE — Career Collective',
+      region: 'South Africa',
+      founders: Object.freeze({
+        researchExpert: 'Amin Rhulani Tsiane',
+        ideaMan: 'Botlhale Mogorosi',
+        leadCoder: 'Nyashadzashe Daniel Kambasha'
+      }),
+      security: Object.freeze({
+        kdf: 'PBKDF2',
+        hash: 'SHA-256',
+        iterations: 100000,
+        maxFailedAttempts: 5,
+        lockoutMs: 30000
+      })
+    });
+
+    // 2. SECURITY & SANITIZATION HELPERS
+    function escapeHTML(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function timingSafeHexEqual(a, b) {
+      if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+      return diff === 0;
+    }
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToBytes(hex) {
+      const out = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      return out;
+    }
+
+    async function derivePasswordHash(password, saltHex) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(password),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveBits']
+      );
+      const bits = await crypto.subtle.deriveBits(
+        {
+          name: 'PBKDF2',
+          salt: hexToBytes(saltHex),
+          iterations: HIVE_CORE_DNA.security.iterations,
+          hash: HIVE_CORE_DNA.security.hash
+        },
+        keyMaterial,
+        256
+      );
+      return bytesToHex(new Uint8Array(bits));
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    // Logo fallback SVG if image_382166.jpg isn't in the current folder
+    const fallbackLogoDataUri = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#0d0b1a" stroke="#22d3ee" stroke-width="4"/>
+        <circle cx="60" cy="54" r="24" fill="#8b5cf6"/>
+        <circle cx="52" cy="50" r="3.5" fill="#fff"/>
+        <circle cx="68" cy="50" r="3.5" fill="#fff"/>
+        <text x="60" y="96" text-anchor="middle" fill="#22d3ee" font-family="sans-serif" font-size="11" font-weight="bold">PHANTOM HIVE</text>
+      </svg>`
+    );
+
+    document.querySelectorAll('img').forEach((img) => {
+      img.addEventListener('error', () => {
+        if (img.src !== fallbackLogoDataUri) img.src = fallbackLogoDataUri;
+      });
+    });
+
+    // 3. SOUTH AFRICAN DATA (14 INTERESTS, 4-TRACK PATHWAYS, CAMPUSES, LIVE FEED, JOBS)
+    const CITY_COORDS = {
+      Vanderbijlpark: { lat: -26.7117, lng: 27.8379 },
+      Johannesburg: { lat: -26.2041, lng: 28.0473 },
+      Pretoria: { lat: -25.7479, lng: 28.2293 },
+      Bloemfontein: { lat: -29.1183, lng: 26.2140 },
+      Kimberley: { lat: -28.7282, lng: 24.7499 },
+      'Cape Town': { lat: -33.9249, lng: 18.4241 },
+      'East London': { lat: -33.0153, lng: 27.9116 },
+      Durban: { lat: -29.8587, lng: 31.0218 }
+    };
+
+    const INTERESTS = [
+      { id: 'robotics-code', title: 'Coding, AI & Robotics', sector: 'Tech & Engineering', desc: 'Software, microcontrollers, automation & data.' },
+      { id: 'mechanics-auto', title: 'Fixing Machines & Auto', sector: 'Trades & Industry', desc: 'Engines, heavy vehicles, diesel & diagnostics.' },
+      { id: 'electrical-solar', title: 'Electrical & Solar Power', sector: 'Trades & Industry', desc: 'Wiring, inverters, grids & renewable energy.' },
+      { id: 'welding-metal', title: 'Welding, Boilermaking & Steel', sector: 'Trades & Industry', desc: 'Fabrication, pipefitting & structural steel.' },
+      { id: 'health-nursing', title: 'Health, Nursing & Pharmacy', sector: 'Health & Care', desc: 'Clinics, patient care, labs & medical tech.' },
+      { id: 'business-finance', title: 'Business, FinTech & Trading', sector: 'Business & Law', desc: 'Startups, accounting, markets & supply chain.' },
+      { id: 'design-media', title: 'UI/UX, Video & Digital Media', sector: 'Creative & Media', desc: 'Design systems, film, 3D & content studios.' },
+      { id: 'agri-tech', title: 'Agriculture & Agri-Tech', sector: 'Earth & Resources', desc: 'Smart farming, food systems & agribusiness.' },
+      { id: 'mining-geology', title: 'Mining, Safety & Geology', sector: 'Earth & Resources', desc: 'Mineral extraction, mine engineering & SHEQ.' },
+      { id: 'construction-civils', title: 'Construction, Plumbing & Civils', sector: 'Trades & Industry', desc: 'Building projects, surveying & water systems.' },
+      { id: 'logistics-supply', title: 'Logistics, Fleet & Warehousing', sector: 'Business & Law', desc: 'Freight corridors, dispatch & operations.' },
+      { id: 'law-governance', title: 'Law, Policy & Public Service', sector: 'Business & Law', desc: 'Legal research, compliance & civic leadership.' },
+      { id: 'teaching-ecd', title: 'Teaching, Coaching & ECD', sector: 'Health & Care', desc: 'Mentoring youth, STEM education & early learning.' },
+      { id: 'hospitality-tourism', title: 'Hospitality, Culinary & Tourism', sector: 'Creative & Media', desc: 'Hotels, events, kitchens & travel experiences.' }
+    ];
+
+    const CAREER_TRACKS = {
+      'robotics-code': {
+        careerTitle: 'Mechatronics & Software Systems Engineer',
+        highSchool: 'Mathematics, Physical Sciences, IT or CAT (Grade 10–12). Aim for strong APS.',
+        tvet: 'NCV Information Technology & Computer Science or Engineering & Related Design (from Grade 9/10).',
+        apprenticeship: 'MICT SETA / merSETA Mechatronics & Industrial Automation Learnership / Apprenticeship with stipend.',
+        university: 'BSc / BEng / Diploma in IT, Computer Science, or Mechatronics Engineering.'
+      },
+      'mechanics-auto': {
+        careerTitle: 'Automotive & Diesel Mechanic (Red Seal)',
+        highSchool: 'Mathematics or Technical Maths, Physical Sciences or Technical Sciences, EGD.',
+        tvet: 'NCV Engineering & Related Design or N1–N6 Mechanical Engineering.',
+        apprenticeship: 'merSETA Automotive / Diesel Mechanic Apprenticeship leading to ARPL / Trade Test.',
+        university: 'Diploma / BEng Tech in Mechanical Engineering.'
+      },
+      'electrical-solar': {
+        careerTitle: 'Solar PV & Electrician Technician',
+        highSchool: 'Mathematics or Technical Maths, Physical Sciences or Technical Sciences.',
+        tvet: 'NCV Electrical Infrastructure Construction or N1–N6 Electrical Engineering.',
+        apprenticeship: 'EWSETA / merSETA Electrician Apprenticeship + Wireman’s Licence pathway.',
+        university: 'Diploma / BEng Tech in Electrical Engineering.'
+      }
+    };
+
+    const INSTITUTIONS = [
+      { id: 1, name: 'Sedibeng TVET College (Sebokeng / Vereeniging)', type: 'TVET', city: 'Vanderbijlpark', lat: -26.673, lng: 27.926, feeZar: 17500, nsfas: true, programs: 'NCV Engineering, Electrical Infrastructure, IT & Computer Science' },
+      { id: 2, name: 'Vaal University of Technology (VUT)', type: 'University', city: 'Vanderbijlpark', lat: -26.710, lng: 27.863, feeZar: 36000, nsfas: true, programs: 'Diploma / BEng Tech Engineering, Information Technology' },
+      { id: 3, name: 'NWU Vaal Triangle Campus', type: 'University', city: 'Vanderbijlpark', lat: -26.735, lng: 27.855, feeZar: 44000, nsfas: true, programs: 'BCom Information Systems, Economic & Management Sciences' },
+      { id: 4, name: 'Ekurhuleni East TVET College', type: 'TVET', city: 'Johannesburg', lat: -26.195, lng: 28.250, feeZar: 16800, nsfas: true, programs: 'Artisan Trade Programmes, Mechanical & Electrical NCV' },
+      { id: 5, name: 'Tshwane North TVET College', type: 'TVET', city: 'Pretoria', lat: -25.725, lng: 28.188, feeZar: 17200, nsfas: true, programs: 'IT, Business Studies & Engineering NCV' },
+      { id: 6, name: 'Motheo TVET College', type: 'TVET', city: 'Bloemfontein', lat: -29.120, lng: 26.215, feeZar: 16500, nsfas: true, programs: 'Engineering, Hospitality & Business NCV' },
+      { id: 7, name: 'Sol Plaatje University', type: 'University', city: 'Kimberley', lat: -28.740, lng: 24.765, feeZar: 39500, nsfas: true, programs: 'BSc Data Science, Diplomas & Education' },
+      { id: 8, name: 'False Bay TVET College', type: 'TVET', city: 'Cape Town', lat: -34.095, lng: 18.465, feeZar: 18900, nsfas: true, programs: 'Maritime, Engineering & ICT Programmes' }
+    ];
+
+    const JOBS_LIST = [
+      { id: 1, title: 'Junior Python & Automation Trainee', company: 'Vaal Digital Works', mode: 'Remote', city: 'Remote (South Africa)', pay: 'R14,000 – R19,000 / mo', req: 'Coding / IT / Matric or NCV/Diploma' },
+      { id: 2, title: 'Apprentice Diesel & Fleet Technician', company: 'Highveld Freight & Logistics', mode: 'Apprenticeship', city: 'Vanderbijlpark', pay: 'R7,500 stipend + trade test', req: 'N2 / NCV L4 / Technical background' },
+      { id: 3, title: 'Solar PV Installation Assistant', company: 'SunGrid Southern Africa', mode: 'Local', city: 'Johannesburg', pay: 'R11,500 – R15,000 / mo', req: 'Electrical / Solar certificate or experience' },
+      { id: 4, title: 'Remote Junior QA & Data Support', company: 'CapeCloud Ops', mode: 'Remote', city: 'Remote (Hybrid/WFH)', pay: 'R16,000 – R22,000 / mo', req: 'Analytical / IT / Tertiary qualification' },
+      { id: 5, title: 'Electrical Trade Apprentice (SETA)', company: 'Karoo & Vaal Industrial', mode: 'Apprenticeship', city: 'Bloemfontein', pay: 'R8,000 stipend / mo', req: 'N2 Electrical / Grade 12 Maths & Science' }
+    ];
+
+    let state = {
+      currentPage: 'onboarding',
+      user: null,
+      selectedInterests: ['robotics-code', 'mechanics-auto'],
+      activeSector: 'All',
+      activeCareerKey: 'robotics-code',
+      userCoords: { ...CITY_COORDS.Vanderbijlpark },
+      campusSort: 'closest',
+      communityTag: 'All',
+      jobMode: 'All',
+      appliedJobs: [],
+      failedAttempts: 0,
+      lockoutUntil: 0,
+      posts: [
+        {
+          id: 'p1',
+          author: 'Sipho_Vaal',
+          tag: '#TVETRoute',
+          title: 'Starting NCV after Grade 9 gave me real workshop hours early',
+          body: 'Instead of waiting until Matric to touch tools or code, I started practical modules early and learned how workshops actually run.',
+          votes: 34,
+          comments: ['Big respect—practical exposure changes everything early on.']
+        },
+        {
+          id: 'p2',
+          author: 'Lerato_Tech',
+          tag: '#RemoteWork',
+          title: 'How I landed a remote tech support role from a small town',
+          body: 'Built two real projects on GitHub, practiced clear English communication, and applied to remote-first SA teams.',
+          votes: 49,
+          comments: ['Proof of work beats just talking in interviews.']
+        },
+        {
+          id: 'p3',
+          author: 'Kabelo_Trade',
+          tag: '#Apprenticeships',
+          title: 'SETA apprenticeship vs straight university: what to check first',
+          body: 'Check whether the employer actually registers your trade test and assigns a qualified artisan mentor.',
+          votes: 27,
+          comments: ['100% verify the mentor and logbook before signing.']
+        }
+      ],
+      activityLog: [
+        'THE PHANTOM HIVE initialized with 14 SA tracks.',
+        'Amin Rhulani Tsiane, Botlhale Mogorosi & Daniel mapped core architecture.',
+        'Live GPS & Haversine distance engine ready on Page 04.'
+      ]
+    };
+
+    // 4. NAVIGATION
+    const PAGE_TITLES = {
+      onboarding: '01 • Profile & Vault',
+      interests: '02 • Pick Interests (14)',
+      pathways: '03 • 4-Track Pathways',
+      institutions: '04 • Campus Map & Fees',
+      community: '05 • Live Community',
+      jobs: '06 • Jobs & Remote'
+    };
+
+    function navigateTo(pageId) {
+      if (!PAGE_TITLES[pageId]) return;
+      state.currentPage = pageId;
+
+      document.querySelectorAll('.page-section').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `page-${pageId}`);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-nav') === pageId;
+        btn.classList.toggle('nav-active', isCurrent);
+        btn.classList.toggle('text-cyan-300', isCurrent);
+      });
+
+      const mobTitle = document.getElementById('mobilePageTitle');
+      if (mobTitle) mobTitle.textContent = PAGE_TITLES[pageId];
+
+      if (pageId === 'interests') renderInterests();
+      if (pageId === 'pathways') renderPathways();
+      if (pageId === 'institutions') {
+        renderInstitutions();
+        setTimeout(initOrUpdateMap, 80);
+      }
+      if (pageId === 'community') renderCommunity();
+      if (pageId === 'jobs') renderJobs();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 5. AUTH & VAULT (PBKDF2-SHA256)
+    function setAuthTab(mode) {
+      const isReg = mode === 'register';
+      document.getElementById('profileForm').classList.toggle('hidden', !isReg);
+      document.getElementById('loginForm').classList.toggle('hidden', isReg);
+      document.getElementById('tabRegister').className = isReg
+        ? 'px-3 py-1.5 rounded-lg bg-hivePurple text-white font-medium'
+        : 'px-3 py-1.5 rounded-lg text-slate-300 font-medium';
+      document.getElementById('tabLogin').className = !isReg
+        ? 'px-3 py-1.5 rounded-lg bg-hivePurple text-white font-medium'
+        : 'px-3 py-1.5 rounded-lg text-slate-300 font-medium';
+    }
+
+    async function handleProfileSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('inpName').value.trim();
+      const email = document.getElementById('inpEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('inpPhone').value.trim();
+      const pwInput = document.getElementById('inpPassword');
+      const password = pwInput.value;
+      const age = Number(document.getElementById('inpAge').value);
+      const status = document.getElementById('inpStatus').value;
+      const city = document.getElementById('inpCity').value;
+      const remember = document.getElementById('chkRemember').checked;
+
+      const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+      const saltHex = bytesToHex(saltBytes);
+      const hashHex = await derivePasswordHash(password, saltHex);
+
+      // Clear sensitive plaintext input immediately
+      pwInput.value = '';
+
+      const profile = { name, email, phone, age, status, city };
+      state.user = profile;
+      state.userCoords = { ...(CITY_COORDS[city] || CITY_COORDS.Vanderbijlpark) };
+
+      if (remember) {
+        localStorage.setItem('phantom_hive_profile', JSON.stringify(profile));
+        localStorage.setItem('phantom_hive_cred', JSON.stringify({ email, saltHex, hashHex }));
+      }
+
+      pushActivity(`Profile saved for ${escapeHTML(name)} (${escapeHTML(city)}).`);
+      updateVaultSummary();
+      document.getElementById('authFeedback').innerHTML =
+        `<span class="text-emerald-400">Vault encrypted & saved. Moving to Interests...</span>`;
+      setTimeout(() => navigateTo('interests'), 450);
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const now = Date.now();
+      const fb = document.getElementById('loginFeedback');
+      if (now < state.lockoutUntil) {
+        const secs = Math.ceil((state.lockoutUntil - now) / 1000);
+        fb.innerHTML = `<span class="text-rose-400">Vault locked due to failed attempts. Try again in ${secs}s.</span>`;
+        return;
+      }
+
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pwEl = document.getElementById('loginPassword');
+      const password = pwEl.value;
+      pwEl.value = '';
+
+      const rawCred = localStorage.getItem('phantom_hive_cred');
+      const rawProf = localStorage.getItem('phantom_hive_profile');
+      if (!rawCred || !rawProf) {
+        fb.innerHTML = `<span class="text-amber-300">No saved local vault found on this browser. Create a profile first.</span>`;
+        return;
+      }
+
+      const cred = JSON.parse(rawCred);
+      const computedHash = await derivePasswordHash(password, cred.saltHex);
+      if (email === cred.email && timingSafeHexEqual(computedHash, cred.hashHex)) {
+        state.failedAttempts = 0;
+        state.user = JSON.parse(rawProf);
+        state.userCoords = { ...(CITY_COORDS[state.user.city] || CITY_COORDS.Vanderbijlpark) };
+        updateVaultSummary();
+        fb.innerHTML = `<span class="text-emerald-400">Authenticated. Welcome back, ${escapeHTML(state.user.name)}!</span>`;
+        setTimeout(() => navigateTo('interests'), 400);
+      } else {
+        state.failedAttempts += 1;
+        if (state.failedAttempts >= HIVE_CORE_DNA.security.maxFailedAttempts) {
+          state.lockoutUntil = Date.now() + HIVE_CORE_DNA.security.lockoutMs;
+          state.failedAttempts = 0;
+          fb.innerHTML = `<span class="text-rose-400">Too many attempts. Vault locked for 30 seconds.</span>`;
+        } else {
+          fb.innerHTML = `<span class="text-rose-400">Invalid email or password (${state.failedAttempts}/${HIVE_CORE_DNA.security.maxFailedAttempts}).</span>`;
+        }
+      }
+    }
+
+    function updateVaultSummary() {
+      const card = document.getElementById('vaultSummaryCard');
+      const badge = document.getElementById('activeUserBadge');
+      const mobPill = document.getElementById('mobileStatusPill');
+      if (!state.user) return;
+
+      card.innerHTML = `
+        <div><span class="text-slate-400">Name:</span> <strong class="text-white">${escapeHTML(state.user.name)}</strong></div>
+        <div><span class="text-slate-400">Email:</span> <span class="text-cyan-300">${escapeHTML(state.user.email)}</span></div>
+        <div><span class="text-slate-400">Status:</span> <span class="text-white">${escapeHTML(state.user.status)}</span></div>
+        <div><span class="text-slate-400">City:</span> <span class="text-purple-300">${escapeHTML(state.user.city)}</span></div>
+      `;
+      if (badge) badge.textContent = `Signed in: ${state.user.name} (${state.user.city})`;
+      if (mobPill) mobPill.textContent = `${state.user.city}`;
+    }
+
+    // 6. INTERESTS (14 SA TRACKS)
+    function renderInterests() {
+      const sectors = ['All', ...new Set(INTERESTS.map((i) => i.sector))];
+      const sectorBar = document.getElementById('sectorFilterBar');
+      sectorBar.innerHTML = sectors.map((sec) => {
+        const active = state.activeSector === sec;
+        return `<button onclick="setSector('${escapeHTML(sec)}')" class="px-3 py-1.5 rounded-xl text-xs font-medium ${
+          active ? 'bg-cyan-400 text-slate-950 font-semibold' : 'bg-hivePanel border border-white/10 text-slate-300'
+        }">${escapeHTML(sec)}</button>`;
+      }).join('');
+
+      const q = (document.getElementById('interestSearch')?.value || '').toLowerCase().trim();
+      const filtered = INTERESTS.filter((item) => {
+        const matchesSector = state.activeSector === 'All' || item.sector === state.activeSector;
+        const matchesQuery = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchesSector && matchesQuery;
+      });
+
+      const grid = document.getElementById('interestsGrid');
+      grid.innerHTML = filtered.map((item) => {
+        const selected = state.selectedInterests.includes(item.id);
+        return `
+          <button
+            type="button"
+            onclick="toggleInterest('${item.id}')"
+            class="text-left p-5 rounded-2xl transition border ${
+              selected
+                ? 'bg-gradient-to-br from-purple-900/70 to-cyan-950/60 border-cyan-400 shadow-lg shadow-purple-950/40'
+                : 'glass-panel border-white/10 hover:border-purple-400/50'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-cyan-200">${escapeHTML(item.sector)}</span>
+              <span class="text-xs font-bold ${selected ? 'text-cyan-300' : 'text-slate-400'}">${selected ? 'SELECTED ✓' : '+ Pick'}</span>
+            </div>
+            <h3 class="font-display text-base font-bold text-white mt-3">${escapeHTML(item.title)}</h3>
+            <p class="text-xs text-slate-300 mt-1">${escapeHTML(item.desc)}</p>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('selectedCountBadge').textContent = `${state.selectedInterests.length} selected`;
+    }
+
+    function setSector(sec) {
+      state.activeSector = sec;
+      renderInterests();
+    }
+
+    function toggleInterest(id) {
+      if (state.selectedInterests.includes(id)) {
+        state.selectedInterests = state.selectedInterests.filter((x) => x !== id);
+      } else {
+        state.selectedInterests.push(id);
+      }
+      if (CAREER_TRACKS[id]) state.activeCareerKey = id;
+      renderInterests();
+    }
+
+    // 7. 4-TRACK PATHWAYS
+    function renderPathways() {
+      const keys = Object.keys(CAREER_TRACKS);
+      if (!CAREER_TRACKS[state.activeCareerKey]) state.activeCareerKey = keys[0];
+
+      const switcher = document.getElementById('activeCareerSwitcher');
+      switcher.innerHTML = keys.map((k) => {
+        const active = state.activeCareerKey === k;
+        return `<button onclick="selectCareerKey('${k}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${
+          active ? 'bg-hivePurple text-white' : 'bg-hivePanel border border-white/10 text-slate-300'
+        }">${escapeHTML(CAREER_TRACKS[k].careerTitle)}</button>`;
+      }).join('');
+
+      const track = CAREER_TRACKS[state.activeCareerKey];
+      const cards = [
+        { label: '1. High School CAPS Track', accent: 'border-cyan-400/40 text-cyan-300', body: track.highSchool },
+        { label: '2. Post-Grade 9 TVET College Track', accent: 'border-purple-400/40 text-purple-300', body: track.tvet },
+        { label: '3. Paid Apprenticeships & SETA Track', accent: 'border-emerald-400/40 text-emerald-300', body: track.apprenticeship },
+        { label: '4. University Degree / Diploma Track', accent: 'border-pink-400/40 text-pink-300', body: track.university }
+      ];
+
+      document.getElementById('pathwaysContainer').innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-display text-xl font-bold text-white">${escapeHTML(track.careerTitle)}</h3>
+            <button onclick="navigateTo('institutions')" class="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-semibold text-xs">
+              Find Nearby Campuses & Fees →
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${cards.map((c) => `
+              <div class="p-5 rounded-2xl bg-hivePanel border ${c.accent} space-y-2">
+                <div class="font-display font-bold text-sm">${escapeHTML(c.label)}</div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHTML(c.body)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectCareerKey(k) {
+      state.activeCareerKey = k;
+      renderPathways();
+    }
+
+    // 8. INTERACTIVE LEAFLET MAP + HAVERSINE DISTANCE
+    let leafletMap = null;
+    let mapMarkersLayer = null;
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (v) => (v * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1));
+    }
+
+    function getRankedInstitutions() {
+      return INSTITUTIONS
+        .map((inst) => ({
+          ...inst,
+          distanceKm: haversineKm(state.userCoords.lat, state.userCoords.lng, inst.lat, inst.lng)
+        }))
+        .sort((a, b) => (state.campusSort === 'cheapest' ? a.feeZar - b.feeZar : a.distanceKm - b.distanceKm));
+    }
+
+    function setCampusSort(mode) {
+      state.campusSort = mode;
+      document.getElementById('btnSortClosest').className =
+        mode === 'closest'
+          ? 'px-3.5 py-2 rounded-xl bg-hivePurple text-white font-medium text-xs sm:text-sm'
+          : 'px-3.5 py-2 rounded-xl bg-hivePanel border border-white/10 text-slate-200 font-medium text-xs sm:text-sm';
+      document.getElementById('btnSortCheapest').className =
+        mode === 'cheapest'
+          ? 'px-3.5 py-2 rounded-xl bg-hivePurple text-white font-medium text-xs sm:text-sm'
+          : 'px-3.5 py-2 rounded-xl bg-hivePanel border border-white/10 text-slate-200 font-medium text-xs sm:text-sm';
+      renderInstitutions();
+      initOrUpdateMap();
+    }
+
+    function useLiveGPS() {
+      const statusEl = document.getElementById('mapStatusText');
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'Geolocation is not supported in this browser.';
+        return;
+      }
+      statusEl.textContent = 'Requesting your live GPS coordinates...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          statusEl.textContent = `Live GPS pinned (${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}) — sorted by ${state.campusSort}.`;
+          pushActivity('Updated map origin using live browser GPS.');
+          renderInstitutions();
+          initOrUpdateMap();
+        },
+        () => {
+          statusEl.textContent = 'GPS permission denied or unavailable; using selected city coordinates.';
+        }
+      );
+    }
+
+    function initOrUpdateMap() {
+      const mapContainer = document.getElementById('hiveMap');
+      if (!mapContainer || typeof L === 'undefined') return;
+
+      if (!leafletMap) {
+        leafletMap = L.map('hiveMap').setView([state.userCoords.lat, state.userCoords.lng], 10);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(leafletMap);
+        mapMarkersLayer = L.layerGroup().addTo(leafletMap);
+      } else {
+        leafletMap.setView([state.userCoords.lat, state.userCoords.lng], 10);
+        mapMarkersLayer.clearLayers();
+      }
+
+      L.circleMarker([state.userCoords.lat, state.userCoords.lng], {
+        radius: 8,
+        color: '#22d3ee',
+        fillColor: '#22d3ee',
+        fillOpacity: 0.9
+      })
+        .bindPopup('<strong>Your Location</strong>')
+        .addTo(mapMarkersLayer);
+
+      getRankedInstitutions().forEach((inst) => {
+        L.marker([inst.lat, inst.lng])
+          .bindPopup(
+            `<strong>${escapeHTML(inst.name)}</strong><br/>${escapeHTML(inst.type)} • ~${inst.distanceKm} km<br/>Est. R${inst.feeZar.toLocaleString()}/yr`
+          )
+          .addTo(mapMarkersLayer);
+      });
+
+      leafletMap.invalidateSize();
+    }
+
+    function renderInstitutions() {
+      const list = document.getElementById('institutionsList');
+      list.innerHTML = getRankedInstitutions().map((inst) => `
+        <div class="glass-panel rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
+                ${escapeHTML(inst.type)} • ${escapeHTML(inst.city)}
+              </span>
+              <h3 class="font-display text-base font-bold text-white mt-2">${escapeHTML(inst.name)}</h3>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-bold text-cyan-300">~${inst.distanceKm} km</div>
+              <div class="text-xs text-emerald-400 font-semibold">R${inst.feeZar.toLocaleString()}/yr</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300">${escapeHTML(inst.programs)}</p>
+          <div class="text-[11px] text-slate-400">
+            ${inst.nsfas ? 'NSFAS / Financial Aid Supported' : 'Check institutional bursaries'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 9. LIVE COMMUNITY
+    function pushActivity(msg) {
+      state.activityLog.unshift(`${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} — ${msg}`);
+      state.activityLog = state.activityLog.slice(0, 8);
+    }
+
+    function renderCommunity() {
+      const tags = ['All', '#Apprenticeships', '#Grade9Exit', '#TVETRoute', '#UniRegrets', '#RemoteWork', '#NSFAS'];
+      document.getElementById('communityTagBar').innerHTML = tags.map((t) => {
+        const active = state.communityTag === t;
+        return `<button onclick="setCommunityTag('${escapeHTML(t)}')" class="px-3 py-1.5 rounded-xl text-xs font-medium ${
+          active ? 'bg-cyan-400 text-slate-950 font-semibold' : 'bg-hivePanel border border-white/10 text-slate-300'
+        }">${escapeHTML(t)}</button>`;
+      }).join('');
+
+      const visible = state.posts.filter((p) => state.communityTag === 'All' || p.tag === state.communityTag);
+      document.getElementById('communityFeed').innerHTML = visible.map((post) => `
+        <article class="glass-panel rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-cyan-300 font-semibold">${escapeHTML(post.tag)}</span>
+            <span class="text-slate-400">by ${escapeHTML(post.author)}</span>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white">${escapeHTML(post.title)}</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">${escapeHTML(post.body)}</p>
+          <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+            <button onclick="upvotePost('${escapeHTML(post.id)}')" class="px-3 py-1.5 rounded-lg bg-hivePanel hover:bg-purple-500/20 text-purple-200 font-semibold">
+              ▲ Upvote (${post.votes})
+            </button>
+            <span class="text-slate-400">${post.comments.length} peer replies</span>
+          </div>
+          ${post.comments.length ? `
+            <div class="pl-3 border-l-2 border-cyan-400/40 space-y-1 text-xs text-slate-300">
+              ${post.comments.map((c) => `<p>${escapeHTML(c)}</p>`).join('')}
+            </div>
+          ` : ''}
+        </article>
+      `).join('');
+
+      document.getElementById('liveActivityLog').innerHTML = state.activityLog
+        .map((entry) => `<li class="p-2.5 rounded-xl bg-hivePanel/80 border border-white/5">${escapeHTML(entry)}</li>`)
+        .join('');
+    }
+
+    function setCommunityTag(tag) {
+      state.communityTag = tag;
+      renderCommunity();
+    }
+
+    function upvotePost(postId) {
+      const post = state.posts.find((p) => p.id === postId);
+      if (!post) return;
+      post.votes += 1;
+      pushActivity(`Upvoted "${post.title.slice(0, 40)}..."`);
+      renderCommunity();
+    }
+
+    function openNewPostModal() {
+      document.getElementById('postModal').classList.remove('hidden');
+    }
+
+    function closeNewPostModal() {
+      document.getElementById('postModal').classList.add('hidden');
+    }
+
+    function handleNewPostSubmit(e) {
+      e.preventDefault();
+      const tag = document.getElementById('newPostTag').value;
+      const title = document.getElementById('newPostTitle').value.trim();
+      const body = document.getElementById('newPostBody').value.trim();
+      const author = state.user?.name || 'HiveMember';
+
+      state.posts.unshift({
+        id: 'p_' + Date.now(),
+        author,
+        tag,
+        title,
+        body,
+        votes: 1,
+        comments: []
+      });
+      pushActivity(`${author} posted ${tag}: ${title.slice(0, 45)}`);
+      document.getElementById('newPostTitle').value = '';
+      document.getElementById('newPostBody').value = '';
+      closeNewPostModal();
+      renderCommunity();
+    }
+
+    // 10. JOBS & REMOTE WORK
+    function setJobFilter(mode) {
+      state.jobMode = mode;
+      document.querySelectorAll('.job-mode-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-jobmode') === mode;
+        btn.className = active
+          ? 'job-mode-btn px-3.5 py-2 rounded-xl bg-hivePurple text-white text-xs font-semibold'
+          : 'job-mode-btn px-3.5 py-2 rounded-xl bg-hivePanel border border-white/10 text-slate-200 text-xs font-semibold';
+      });
+      renderJobs();
+    }
+
+    function renderJobs() {
+      const items = JOBS_LIST.filter((j) => state.jobMode === 'All' || j.mode === state.jobMode);
+      document.getElementById('jobsList').innerHTML = items.map((job) => {
+        const applied = state.appliedJobs.includes(job.id);
+        return `
+          <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 font-semibold">${escapeHTML(job.mode)}</span>
+                <span class="text-slate-400">${escapeHTML(job.city)}</span>
+              </div>
+              <h3 class="font-display text-lg font-bold text-white">${escapeHTML(job.title)}</h3>
+              <div class="text-xs text-purple-300 font-medium">${escapeHTML(job.company)}</div>
+              <div class="text-xs text-emerald-400 font-semibold">${escapeHTML(job.pay)}</div>
+              <p class="text-xs text-slate-300">Target Fit: ${escapeHTML(job.req)}</p>
+            </div>
+            <button
+              onclick="applyToJob(${job.id})"
+              ${applied ? 'disabled' : ''}
+              class="w-full py-2.5 rounded-xl text-xs font-semibold transition ${
+                applied
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 cursor-default'
+                  : 'bg-gradient-to-r from-hivePurple to-hiveCyan text-slate-950 hover:opacity-95'
+              }"
+            >
+              ${applied ? 'Interest Logged ✓' : 'Quick Express Interest'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyToJob(jobId) {
+      if (!state.appliedJobs.includes(jobId)) {
+        state.appliedJobs.push(jobId);
+        const job = JOBS_LIST.find((j) => j.id === jobId);
+        if (job) pushActivity(`Logged interest for ${job.title} (${job.mode}).`);
+        renderJobs();
+      }
+    }
+
+    // INIT
+    (function bootHive() {
+      const savedProfile = localStorage.getItem('phantom_hive_profile');
+      if (savedProfile) {
+        try {
+          state.user = JSON.parse(savedProfile);
+          if (state.user?.city && CITY_COORDS[state.user.city]) {
+            state.userCoords = { ...CITY_COORDS[state.user.city] };
+            document.getElementById('inpCity').value = state.user.city;
+          }
+          if (state.user?.name) document.getElementById('inpName').value = state.user.name;
+          if (state.user?.email) document.getElementById('inpEmail').value = state.user.email;
+          if (state.user?.phone) document.getElementById('inpPhone').value = state.user.phone;
+          if (state.user?.age) document.getElementById('inpAge').value = state.user.age;
+          if (state.user?.status) document.getElementById('inpStatus').value = state.user.status;
+          updateVaultSummary();
+        } catch {
+          localStorage.removeItem('phantom_hive_profile');
+        }
+      }
+
+      setInterval(() => {
+        const pulses = [
+          'Live Pulse: Learners exploring SETA apprenticeships & NCV engineering tracks.',
+          'Live Pulse: Compare local campuses by distance (km) or annual ZAR tuition.',
+          'Live Pulse: Filter 100% remote, close-range, and apprenticeship openings on Page 06.'
+        ];
+        const el = document.getElementById('livePulseTicker');
+        if (el) el.textContent = pulses[Math.floor(Date.now() / 5000) % pulses.length];
+      }, 5000);
+
+      navigateTo('onboarding');
+    })();
+
+(() => {
+  const API = "http://localhost:4000";
+  let userLocation = { lat: -26.6736, lng: 27.9319, province: "Gauteng" };
+
+  // Grab GPS if allowed, otherwise keep fallback coordinates/province
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        userLocation.lat = pos.coords.latitude;
+        userLocation.lng = pos.coords.longitude;
+      },
+      () => {}
+    );
+  }
+
+  // Helper to format any item's website or Google search fallback link safely
+  window.phantomHiveLink = function (item) {
+    const url = item.resolved_url || item.website_url || item.apply_url;
+    const label = item.has_official_website ? "Visit Website ↗" : "Search on Google ↗";
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = label;
+    return a;
+  };
+
+  // Fetch discoveries ranked Local -> Provincial -> National
+  window.phantomHiveDiscover = async function ({ search = "", province = userLocation.province } = {}) {
+    const params = new URLSearchParams({
+      lat: userLocation.lat,
+      lng: userLocation.lng,
+      province,
+      search
+    });
+    const res = await fetch(`${API}/api/discover?${params.toString()}`);
+    if (!res.ok) throw new Error(`Discover failed (${res.status})`);
+    return res.json();
+  };
+
+  // Expose API base + auth token helper for existing forms/buttons
+  window.phantomHiveAuth = {
+    getToken: () => localStorage.getItem("phantom_hive_token"),
+    setToken: (t) => localStorage.setItem("phantom_hive_token", t),
+    async login(email, password) {
+      const res = await fetch(`${API}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (data.token) localStorage.setItem("phantom_hive_token", data.token);
+      return data;
+    },
+    async register(payload) {
+      const res = await fetch(`${API}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.token) localStorage.setItem("phantom_hive_token", data.token);
+      return data;
+    }
+  };
+})();
+  </script>
+</body>
+</html>

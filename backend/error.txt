@@ -1,0 +1,18 @@
+◇ injected env (4) from .env
+C:\Users\danie\phantom-hive\backend\node_modules\router\index.js:406
+      throw new TypeError('argument handler must be a function')
+      ^
+
+TypeError: argument handler must be a function
+    at router.use (C:\Users\danie\phantom-hive\backend\node_modules\router\index.js:406:13)
+    at app.<anonymous> (C:\Users\danie\phantom-hive\backend\node_modules\express\lib\application.js:222:21)
+    at Array.forEach (<anonymous>)
+    at app.use (C:\Users\danie\phantom-hive\backend\node_modules\express\lib\application.js:219:7)
+    at Object.<anonymous> (C:\Users\danie\phantom-hive\backend\server.js:36:5)
+    at Module._compile (node:internal/modules/cjs/loader:1968:14)
+    at Object..js (node:internal/modules/cjs/loader:2108:10)
+    at Module.load (node:internal/modules/cjs/loader:1690:32)
+    at Module._load (node:internal/modules/cjs/loader:1480:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+
+Node.js v26.14.0
