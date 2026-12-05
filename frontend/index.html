@@ -28,12 +28,12 @@
             sans: ['Inter', 'sans-serif']
           },
           colors: {
-            hiveBg: '#07070d',
-            hiveCard: '#10101c',
-            hivePanel: '#161627',
-            hivePurple: '#8b5cf6',
-            hiveCyan: '#22d3ee',
-            hivePink: '#ec4899'
+            hiveBg: '#06141B',
+            hiveCard: '#11212D',
+            hivePanel: '#253745',
+            hivePurple: '#4A5C6A',
+            hiveCyan: '#9BA8AB',
+            hivePink: '#CCD0CF'
           }
         }
       }
@@ -42,8 +42,8 @@
 
   <style>
     body {
-      background-color: #07070d;
-      color: #f8fafc;
+      background-color: #06141B;
+      color: #CCD0CF;
       font-family: 'Inter', sans-serif;
     }
     h1, h2, h3, h4, .font-display {
@@ -60,9 +60,11 @@
       border-radius: 1rem;
       z-index: 10;
     }
+    @keyframes hiveFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .page-enter { animation: hiveFadeIn 0.22s ease-out; }
     .nav-active {
       background: linear-gradient(90deg, rgba(139, 92, 246, 0.25), rgba(34, 211, 238, 0.12));
-      border-left: 3px solid #22d3ee;
+      border-left: 3px solid #9BA8AB;
       color: #ffffff;
     }
   </style>
@@ -108,15 +110,7 @@
         </nav>
       </div>
 
-      <div class="p-3.5 rounded-xl bg-hivePanel border border-purple-500/20 text-xs space-y-1.5">
-        <div class="font-semibold text-purple-300 uppercase tracking-wider text-[10px]">Core DNA Founders</div>
-        <div class="text-slate-300"><span class="text-cyan-300 font-medium">Research:</span> Amin Rhulani Tsiane</div>
-        <div class="text-slate-300"><span class="text-cyan-300 font-medium">Ideas:</span> Botlhale Mogorosi</div>
-        <div class="text-slate-300"><span class="text-cyan-300 font-medium">Code:</span> Nyashadzashe Daniel Kambasha</div>
-        <div id="activeUserBadge" class="pt-1.5 border-t border-white/10 text-emerald-400 font-medium truncate">
-          Guest Mode • Local Vault Ready
-        </div>
-      </div>
+      <div class="p-3.5 rounded-xl bg-hivePanel border border-white/10 text-xs"><div id="activeUserBadge" class="text-[#CCD0CF] font-medium truncate">Guest Mode • Ready</div></div>
     </aside>
 
     <!-- Main Content Column -->
@@ -179,18 +173,18 @@
               <div class="p-3 rounded-xl bg-hivePanel/90 border border-purple-500/20">
                 <div class="text-pink-300 font-semibold">Lead Coder</div>
                 <div class="text-white font-medium mt-0.5">Nyashadzashe Daniel Kambasha</div>
-                <div class="text-slate-400 mt-0.5">Architecture, PBKDF2 vault & UI</div>
+                <div class="text-slate-400 mt-0.5">Architecture, platform & UI</div>
               </div>
             </div>
           </div>
 
           <!-- Account Mode Switcher -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 glass-panel rounded-2xl p-6 space-y-5">
+            <div class="lg:col-span-3 glass-panel rounded-2xl p-6 space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 class="font-display text-xl font-bold text-white">Account & Learner Profile</h2>
-                  <p class="text-xs text-slate-400">Passwords are salted and hashed locally with Web Crypto PBKDF2-SHA256.</p>
+                  <p class="text-xs text-slate-400">Create your learner profile or sign in to personalize your pathways.</p>
                 </div>
                 <div class="inline-flex rounded-xl bg-hivePanel p-1 border border-white/10 text-xs">
                   <button id="tabRegister" onclick="setAuthTab('register')" class="px-3 py-1.5 rounded-lg bg-hivePurple text-white font-medium">Create Profile</button>
@@ -253,7 +247,7 @@
 
                 <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
                   <input id="chkRemember" type="checkbox" checked class="w-4 h-4 rounded accent-hivePurple" />
-                  <span>Remember my email & hashed vault credentials on this device for next login</span>
+                  <span>Remember my email on this device for next login</span>
                 </label>
 
                 <div id="authFeedback" class="text-xs min-h-[1.25rem]"></div>
@@ -289,7 +283,7 @@
             </div>
 
             <!-- Saved Vault Summary Card -->
-            <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-4">
+            <div class="hidden glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-4">
               <div class="space-y-3">
                 <h3 class="font-display text-lg font-bold text-white">Active Session Summary</h3>
                 <div id="vaultSummaryCard" class="p-4 rounded-xl bg-hivePanel border border-white/10 text-xs space-y-2 text-slate-300">
@@ -418,7 +412,7 @@
       <!-- Footer -->
       <footer class="mt-10 px-6 py-4 border-t border-white/10 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 max-w-6xl w-full mx-auto">
         <span>THE PHANTOM HIVE — Career Collective • Founded by Amin Rhulani Tsiane, Botlhale Mogorosi & Nyashadzashe Daniel Kambasha</span>
-        <span class="text-cyan-400/80">Secured with PBKDF2-SHA256 & XSS Sanitization</span>
+        <span class="text-cyan-400/80">South African Youth Career & Learning Collective</span>
       </footer>
     </div>
 
@@ -556,11 +550,11 @@
     // Logo fallback SVG if image_382166.jpg isn't in the current folder
     const fallbackLogoDataUri = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r="56" fill="#0d0b1a" stroke="#22d3ee" stroke-width="4"/>
-        <circle cx="60" cy="54" r="24" fill="#8b5cf6"/>
+        <circle cx="60" cy="60" r="56" fill="#0d0b1a" stroke="#9BA8AB" stroke-width="4"/>
+        <circle cx="60" cy="54" r="24" fill="#4A5C6A"/>
         <circle cx="52" cy="50" r="3.5" fill="#fff"/>
         <circle cx="68" cy="50" r="3.5" fill="#fff"/>
-        <text x="60" y="96" text-anchor="middle" fill="#22d3ee" font-family="sans-serif" font-size="11" font-weight="bold">PHANTOM HIVE</text>
+        <text x="60" y="96" text-anchor="middle" fill="#9BA8AB" font-family="sans-serif" font-size="11" font-weight="bold">PHANTOM HIVE</text>
       </svg>`
     );
 
@@ -624,28 +618,173 @@
     };
 
     const INSTITUTIONS = [
-      { id: 1, name: 'Sedibeng TVET College (Sebokeng / Vereeniging)', type: 'TVET', city: 'Vanderbijlpark', lat: -26.673, lng: 27.926, feeZar: 17500, nsfas: true, programs: 'NCV Engineering, Electrical Infrastructure, IT & Computer Science' },
-      { id: 2, name: 'Vaal University of Technology (VUT)', type: 'University', city: 'Vanderbijlpark', lat: -26.710, lng: 27.863, feeZar: 36000, nsfas: true, programs: 'Diploma / BEng Tech Engineering, Information Technology' },
-      { id: 3, name: 'NWU Vaal Triangle Campus', type: 'University', city: 'Vanderbijlpark', lat: -26.735, lng: 27.855, feeZar: 44000, nsfas: true, programs: 'BCom Information Systems, Economic & Management Sciences' },
-      { id: 4, name: 'Ekurhuleni East TVET College', type: 'TVET', city: 'Johannesburg', lat: -26.195, lng: 28.250, feeZar: 16800, nsfas: true, programs: 'Artisan Trade Programmes, Mechanical & Electrical NCV' },
-      { id: 5, name: 'Tshwane North TVET College', type: 'TVET', city: 'Pretoria', lat: -25.725, lng: 28.188, feeZar: 17200, nsfas: true, programs: 'IT, Business Studies & Engineering NCV' },
-      { id: 6, name: 'Motheo TVET College', type: 'TVET', city: 'Bloemfontein', lat: -29.120, lng: 26.215, feeZar: 16500, nsfas: true, programs: 'Engineering, Hospitality & Business NCV' },
-      { id: 7, name: 'Sol Plaatje University', type: 'University', city: 'Kimberley', lat: -28.740, lng: 24.765, feeZar: 39500, nsfas: true, programs: 'BSc Data Science, Diplomas & Education' },
-      { id: 8, name: 'False Bay TVET College', type: 'TVET', city: 'Cape Town', lat: -34.095, lng: 18.465, feeZar: 18900, nsfas: true, programs: 'Maritime, Engineering & ICT Programmes' }
-    ];
+      {
+            "id": 1,
+            "name": "Sedibeng TVET College (Sebokeng / Vereeniging)",
+            "type": "TVET",
+            "city": "Vanderbijlpark",
+            "lat": -26.673,
+            "lng": 27.926,
+            "feeZar": 17500,
+            "nsfas": true,
+            "website_url": "https://www.sedcol.co.za",
+            "programs": "NCV Engineering, Electrical Infrastructure, IT & Computer Science"
+      },
+      {
+            "id": 2,
+            "name": "Vaal University of Technology (VUT)",
+            "type": "University",
+            "city": "Vanderbijlpark",
+            "lat": -26.71,
+            "lng": 27.863,
+            "feeZar": 40055,
+            "nsfas": true,
+            "website_url": "https://www.vut.ac.za",
+            "programs": "Diploma / BEng Tech Engineering, Information Technology"
+      },
+      {
+            "id": 3,
+            "name": "Eduvos Vanderbijlpark Campus",
+            "type": "Private Higher Ed",
+            "city": "Vanderbijlpark",
+            "lat": -26.6788,
+            "lng": 27.8485,
+            "feeZar": 52000,
+            "nsfas": false,
+            "website_url": "https://www.eduvos.com",
+            "programs": "BSc IT (Robotics & Software), BCom, Higher Certificates"
+      },
+      {
+            "id": 4,
+            "name": "NWU Vaal Triangle Campus",
+            "type": "University",
+            "city": "Vanderbijlpark",
+            "lat": -26.735,
+            "lng": 27.855,
+            "feeZar": 44000,
+            "nsfas": true,
+            "website_url": "https://www.nwu.ac.za",
+            "programs": "BCom Information Systems, Economic & Management Sciences"
+      },
+      {
+            "id": 5,
+            "name": "Ekurhuleni East TVET College",
+            "type": "TVET",
+            "city": "Johannesburg",
+            "lat": -26.195,
+            "lng": 28.25,
+            "feeZar": 16800,
+            "nsfas": true,
+            "website_url": "https://www.eec.edu.za",
+            "programs": "Artisan Trade Programmes, Mechanical & Electrical NCV"
+      },
+      {
+            "id": 6,
+            "name": "Tshwane North TVET College",
+            "type": "TVET",
+            "city": "Pretoria",
+            "lat": -25.725,
+            "lng": 28.188,
+            "feeZar": 17200,
+            "nsfas": true,
+            "website_url": "https://www.tnc.edu.za",
+            "programs": "IT, Business Studies & Engineering NCV"
+      },
+      {
+            "id": 7,
+            "name": "Motheo TVET College",
+            "type": "TVET",
+            "city": "Bloemfontein",
+            "lat": -29.12,
+            "lng": 26.215,
+            "feeZar": 16500,
+            "nsfas": true,
+            "website_url": "https://www.motheotvet.co.za",
+            "programs": "Engineering, Hospitality & Business NCV"
+      },
+      {
+            "id": 8,
+            "name": "Sol Plaatje University",
+            "type": "University",
+            "city": "Kimberley",
+            "lat": -28.74,
+            "lng": 24.765,
+            "feeZar": 39500,
+            "nsfas": true,
+            "website_url": "https://www.spu.ac.za",
+            "programs": "BSc Data Science, Diplomas & Education"
+      },
+      {
+            "id": 9,
+            "name": "False Bay TVET College",
+            "type": "TVET",
+            "city": "Cape Town",
+            "lat": -34.095,
+            "lng": 18.465,
+            "feeZar": 18900,
+            "nsfas": true,
+            "website_url": "https://www.falsebaycollege.co.za",
+            "programs": "Maritime, Engineering & ICT Programmes"
+      }
+];
 
     const JOBS_LIST = [
-      { id: 1, title: 'Junior Python & Automation Trainee', company: 'Vaal Digital Works', mode: 'Remote', city: 'Remote (South Africa)', pay: 'R14,000 – R19,000 / mo', req: 'Coding / IT / Matric or NCV/Diploma' },
-      { id: 2, title: 'Apprentice Diesel & Fleet Technician', company: 'Highveld Freight & Logistics', mode: 'Apprenticeship', city: 'Vanderbijlpark', pay: 'R7,500 stipend + trade test', req: 'N2 / NCV L4 / Technical background' },
-      { id: 3, title: 'Solar PV Installation Assistant', company: 'SunGrid Southern Africa', mode: 'Local', city: 'Johannesburg', pay: 'R11,500 – R15,000 / mo', req: 'Electrical / Solar certificate or experience' },
-      { id: 4, title: 'Remote Junior QA & Data Support', company: 'CapeCloud Ops', mode: 'Remote', city: 'Remote (Hybrid/WFH)', pay: 'R16,000 – R22,000 / mo', req: 'Analytical / IT / Tertiary qualification' },
-      { id: 5, title: 'Electrical Trade Apprentice (SETA)', company: 'Karoo & Vaal Industrial', mode: 'Apprenticeship', city: 'Bloemfontein', pay: 'R8,000 stipend / mo', req: 'N2 Electrical / Grade 12 Maths & Science' }
-    ];
+      {
+            "id": 1,
+            "title": "Junior Python & Automation Developer",
+            "company": "SA Tech & Cloud Teams",
+            "mode": "Remote",
+            "city": "Remote (South Africa • SAST)",
+            "pay": "R14,000 – R20,000 / mo",
+            "req": "Python / Git / Matric or IT Diploma/Degree",
+            "apply_url": "https://www.offerzen.com"
+      },
+      {
+            "id": 2,
+            "title": "Apprentice Diesel & Fleet Technician",
+            "company": "Highveld Freight & Logistics",
+            "mode": "Apprenticeship",
+            "city": "Vanderbijlpark, GP",
+            "pay": "R7,500 stipend + trade test",
+            "req": "N2 / NCV L4 / Technical background",
+            "apply_url": "https://www.careers24.com"
+      },
+      {
+            "id": 3,
+            "title": "Solar PV Installation Assistant",
+            "company": "SunGrid Southern Africa",
+            "mode": "Local",
+            "city": "Johannesburg, GP",
+            "pay": "R11,500 – R15,000 / mo",
+            "req": "Electrical / Solar certificate or experience",
+            "apply_url": "https://www.pnet.co.za"
+      },
+      {
+            "id": 4,
+            "title": "Remote Technical Support & QA Analyst",
+            "company": "Distributed SaaS Support SA",
+            "mode": "Remote",
+            "city": "Remote (South Africa • Fiber/LTE)",
+            "pay": "R15,000 – R22,000 / mo",
+            "req": "Troubleshooting, SQL/APIs & strong English",
+            "apply_url": "https://www.linkedin.com/jobs"
+      },
+      {
+            "id": 5,
+            "title": "Electrical Trade Apprentice (SETA)",
+            "company": "Karoo & Vaal Industrial",
+            "mode": "Apprenticeship",
+            "city": "Bloemfontein, FS",
+            "pay": "R8,000 stipend / mo",
+            "req": "N2 Electrical / Grade 12 Maths & Science",
+            "apply_url": "https://www.careers24.com"
+      }
+];
 
     let state = {
       currentPage: 'onboarding',
       user: null,
-      selectedInterests: ['robotics-code', 'mechanics-auto'],
+      selectedInterests: [],
       activeSector: 'All',
       activeCareerKey: 'robotics-code',
       userCoords: { ...CITY_COORDS.Vanderbijlpark },
@@ -655,40 +794,7 @@
       appliedJobs: [],
       failedAttempts: 0,
       lockoutUntil: 0,
-      posts: [
-        {
-          id: 'p1',
-          author: 'Sipho_Vaal',
-          tag: '#TVETRoute',
-          title: 'Starting NCV after Grade 9 gave me real workshop hours early',
-          body: 'Instead of waiting until Matric to touch tools or code, I started practical modules early and learned how workshops actually run.',
-          votes: 34,
-          comments: ['Big respect—practical exposure changes everything early on.']
-        },
-        {
-          id: 'p2',
-          author: 'Lerato_Tech',
-          tag: '#RemoteWork',
-          title: 'How I landed a remote tech support role from a small town',
-          body: 'Built two real projects on GitHub, practiced clear English communication, and applied to remote-first SA teams.',
-          votes: 49,
-          comments: ['Proof of work beats just talking in interviews.']
-        },
-        {
-          id: 'p3',
-          author: 'Kabelo_Trade',
-          tag: '#Apprenticeships',
-          title: 'SETA apprenticeship vs straight university: what to check first',
-          body: 'Check whether the employer actually registers your trade test and assigns a qualified artisan mentor.',
-          votes: 27,
-          comments: ['100% verify the mentor and logbook before signing.']
-        }
-      ],
-      activityLog: [
-        'THE PHANTOM HIVE initialized with 14 SA tracks.',
-        'Amin Rhulani Tsiane, Botlhale Mogorosi & Daniel mapped core architecture.',
-        'Live GPS & Haversine distance engine ready on Page 04.'
-      ]
+      posts: [], activityLog: ['Live Community board ready — share a study route, bursary tip, or local opportunity.']
     };
 
     // 4. NAVIGATION
@@ -706,7 +812,9 @@
       state.currentPage = pageId;
 
       document.querySelectorAll('.page-section').forEach((sec) => {
-        sec.classList.toggle('hidden', sec.id !== `page-${pageId}`);
+        const show = sec.id === `page-${pageId}`;
+        sec.classList.toggle('hidden', !show);
+        sec.classList.toggle('page-enter', show);
       });
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -717,6 +825,7 @@
 
       const mobTitle = document.getElementById('mobilePageTitle');
       if (mobTitle) mobTitle.textContent = PAGE_TITLES[pageId];
+      window.scrollTo({ top: 0, behavior: 'smooth' });
 
       if (pageId === 'interests') renderInterests();
       if (pageId === 'pathways') renderPathways();
@@ -1018,8 +1127,8 @@
 
       L.circleMarker([state.userCoords.lat, state.userCoords.lng], {
         radius: 8,
-        color: '#22d3ee',
-        fillColor: '#22d3ee',
+        color: '#9BA8AB',
+        fillColor: '#9BA8AB',
         fillOpacity: 0.9
       })
         .bindPopup('<strong>Your Location</strong>')
