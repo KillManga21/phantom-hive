@@ -1054,7 +1054,7 @@
       }).join('');
 
       const track = CAREER_TRACKS[state.activeCareerKey];
-      const keys=['highschool','tvet','apprenticeship','university']; const cards = [
+      const trackKeys=['highschool','tvet','apprenticeship','university']; const cards = [
         { label: '1. High School CAPS Track', accent: 'border-[#9BA8AB]/60 text-[#9BA8AB]', body: track.highSchool },
         { label: '2. Post-Grade 9 TVET College Track', accent: 'border-[#9BA8AB]/30 text-[#CCD0CF]', body: track.tvet },
         { label: '3. Paid Apprenticeships & SETA Track', accent: 'border-[#9BA8AB]/40 text-[#CCD0CF]', body: track.apprenticeship },
@@ -1067,10 +1067,11 @@
             <h3 class="font-display text-xl font-bold text-white">${escapeHTML(track.careerTitle)}</h3>
             <button onclick="navigateTo('institutions')" class="px-4 py-2 rounded-xl bg-[#9BA8AB] text-slate-950 font-semibold text-xs">
               Find Nearby Campuses & Fees →
-            </button><a href="${escapeHTML(job.apply_url||'https://www.offerzen.com/jobs/south-africa')}" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2 rounded-xl bg-[#9BA8AB] text-[#06141B] text-xs font-semibold">Apply on Job Site ↗</a></div>
+            </button>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${(state.trackFilter&&state.trackFilter!=='all'?cards.filter((_,i)=>keys[i]===state.trackFilter):cards).map((c) => `
-              <div onclick="setTrackFilter(state.trackFilter===this.dataset.k?'all':this.dataset.k)" data-k="${keys[cards.indexOf(c)]}" class="cursor-pointer p-5 rounded-2xl bg-hivePanel border ${c.accent} space-y-2">
+            ${(state.trackFilter&&state.trackFilter!=='all'?cards.filter((_,i)=>trackKeys[i]===state.trackFilter):cards).map((c) => `
+              <div onclick="setTrackFilter(state.trackFilter===this.dataset.k?'all':this.dataset.k)" data-k="${trackKeys[cards.indexOf(c)]}" class="cursor-pointer p-5 rounded-2xl bg-hivePanel border ${c.accent} space-y-2">
                 <div class="font-display font-bold text-sm">${escapeHTML(c.label)}</div>
                 <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHTML(c.body)}</p>
               </div>
